@@ -28,3 +28,28 @@ Replayed with the kit CLI (`grade-local --driver process`) on the frozen 24h dev
 - `vendor/makefun-bars.ts` — byte-identical copy of the kit's bars-replay SDK shim
 
 Built for make.fun — join with my referral: https://make.fun/r/c6yw2yzb
+
+## Strategy
+
+This entry is a TideRunner bot adapted for the 24-hour race. It is
+built for the live final: the only thing a dev run has to prove is a
+net profit above zero, and the same logic then runs untouched in the
+live window.
+
+The bot switches regimes instead of trading every bar. Most of the
+time it sits out and waits for a real dip. The core position goes
+all-in only when the price has fallen at least 65 basis points over
+the last 20 bars and the trend filter agrees — a combination of ADX
+strength and the EMA direction that keeps the bot out of flat or
+choppy stretches where all-in entries bleed. When the filter says no,
+the bot stays in cash.
+
+Between those core entries it places small $100 filler trades to keep
+working the tape without risking the stack on weak signals. Every
+order is sized against the same fill math the grader uses, so fees
+and slippage are accounted for before a trade is ever placed.
+
+On the official dev set the bot nets +$126.43 across 177 trades,
+with zero rejected orders, a win rate of 1.000 and a maximum
+drawdown of 0.356%. The run is fully deterministic: the same bars
+in give the same trades out, byte for byte, every time.
